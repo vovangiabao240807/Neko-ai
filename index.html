@@ -1,336 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Neko AI v1.3</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <style>
-        :root { 
-            --bg-main: #fcf6f9; 
-            --bg-card: #ffffff; 
-            --text-main: #4a4a4a; 
-            --text-muted: #9b9b9b; 
-            --primary: #ff66a3; 
-            --primary-hover: #ff8ebb; 
-            --border-color: #f7e6ee; 
-            --user-bubble: #ffe6f2; 
-            --ai-bubble: #fff0f6; 
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        html, body { height: 100vh; height: 100dvh; width: 100vw; overflow: hidden; }
-        body { background-color: var(--bg-main); color: var(--text-main); display: flex; flex-direction: column; }
-        header { background: var(--bg-card); border-bottom: 1px solid var(--border-color); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10; width: 100%; flex-shrink: 0; }
-        header .logo { font-weight: 600; font-size: 1.2rem; color: #4a4a4a; display: flex; align-items: center; gap: 8px; }
-        header .logo i { color: var(--primary); }
-        header .logo span { font-size:0.8rem; background:#ffe6f2; color:var(--primary); padding:2px 8px; border-radius:10px; margin-left:4px; }
-        header button { background: transparent; border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
-        header button:hover { background: #fff0f6; border-color: var(--primary); color: var(--primary); }
-        #chat-wrapper { flex: 1; position: relative; overflow-y: auto; padding: 16px 12px; display: flex; flex-direction: column; width: 100%; scroll-behavior: smooth; }
-        #chat-container { max-width: 800px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 20px; }
-        .message { display: flex; width: 100%; animation: fadeIn 0.25s ease; box-sizing: border-box; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        .message.user { justify-content: flex-end; }
-        .message.ai { justify-content: flex-start; }
-        .bubble { max-width: 85%; padding: 12px 16px; border-radius: 20px; position: relative; font-size: 0.95rem; line-height: 1.6; word-break: break-word; box-shadow: 0 2px 8px rgba(255, 102, 163, 0.08); margin-bottom: 12px; }
-        .message.user .bubble { background-color: var(--user-bubble); color: #b52a78; border-bottom-right-radius: 4px; }
-        .message.ai .bubble { background-color: var(--ai-bubble); color: var(--text-main); border-bottom-left-radius: 4px; }
-        .bubble img, .chat-img { max-width: 100% !important; height: auto !important; border-radius: 14px; margin: 8px 0 4px; display: block; object-fit: contain; }
-        .bubble p { margin: 0.5em 0; }
-        .bubble p:first-child { margin-top: 0; }
-        .bubble p:last-child { margin-bottom: 0; }
-        .copy-msg-btn { position: absolute; bottom: -24px; right: 8px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer; font-size: 0.75rem; opacity: 0; transition: all 0.2s; border-radius: 12px; padding: 2px 8px; }
-        .bubble:hover .copy-msg-btn { opacity: 1; }
-        .copy-msg-btn:hover { color: var(--primary); border-color: var(--primary); }
-        .code-block-wrapper { position: relative; margin: 12px 0; border-radius: 12px; overflow: hidden; border: 1px solid #e1d2d9; }
-        .code-block-header { background: #f1e4eb; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; color: #7d6572; display: flex; justify-content: space-between; align-items: center; }
-        .code-copy-btn { background: #ffffff; border: 1px solid #dcd1d7; padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: #4a4a4a; font-weight: 500; transition: all 0.2s; }
-        .code-copy-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .code-block-wrapper pre { margin: 0 !important; border-radius: 0 !important; }
-        .code-block-wrapper pre code { padding: 12px !important; font-size: 0.9rem; }
-        .input-area { background: transparent; padding: 12px 16px; display: flex; justify-content: center; width: 100%; flex-shrink: 0; }
-        .input-wrapper { max-width: 800px; width: 100%; background: #f5eef2; border-radius: 30px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(255, 102, 163, 0.08); }
-        #preview-container { display: none; position: relative; align-items: center; margin-right: 4px; }
-        #preview-img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; border: 2px solid #ffffff; }
-        #remove-preview { position: absolute; top: -6px; right: -6px; color: #ff5555; background: white; border-radius: 50%; font-size: 0.9rem; cursor: pointer; }
-        textarea { flex: 1; background: transparent; border: none; resize: none; height: 36px; max-height: 120px; padding: 8px 4px; font-size: 0.95rem; color: var(--text-main); outline: none; line-height: 20px; }
-        .icon-btn { background: transparent; border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #a18896; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
-        .icon-btn:hover:not(:disabled) { background: #ebdce4; color: var(--primary); }
-        .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .send-btn { background: var(--primary); color: white !important; }
-        .send-btn:hover:not(:disabled) { background: var(--primary-hover); }
-        #camera-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
-        #camera-video { max-width: 100%; max-height: 70vh; border-radius: 16px; }
-        .camera-controls { margin-top: 20px; display: flex; gap: 16px; }
-        .camera-controls button { padding: 12px 24px; border-radius: 30px; border: none; cursor: pointer; font-weight: 600; }
-        .loading .bubble { display: flex; align-items: center; gap: 8px; }
-        .typing-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; animation: typing 1.4s infinite; }
-        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.7; } 30% { transform: translateY(-10px); opacity: 1; } }
-        .error-bubble { color: #ff4d4d !important; font-weight: 500; }
-        @media (max-width: 600px) { .bubble { max-width: 90%; font-size: 0.9rem; } header .logo { font-size: 1.1rem; } }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caro Legends</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <div class="logo"><i class="fa-solid fa-cat"></i> Neko AI <span>v1.3</span></div>
-        <div class="controls"><button onclick="clearHistory()"><i class="fa-solid fa-rotate-right"></i> Làm mới</button></div>
-    </header>
-    <div id="chat-wrapper"><div id="chat-container"></div></div>
-    <div id="camera-modal">
-        <video id="camera-video" autoplay playsinline></video>
-        <div class="camera-controls">
-            <button onclick="capturePhoto()" style="background: var(--primary); color: white;"><i class="fa-solid fa-camera"></i> Chụp ảnh</button>
-            <button onclick="stopCamera()" style="background: #e2e8f0; color: #2d3748;"><i class="fa-solid fa-xmark"></i> Hủy</button>
-        </div>
-    </div>
-    <div class="input-area">
-        <div class="input-wrapper">
-            <div id="preview-container">
-                <img id="preview-img" src="" alt="Preview">
-                <i class="fa-solid fa-circle-xmark" id="remove-preview" onclick="clearImagePreview()"></i>
-            </div>
-            <button class="icon-btn" id="file-btn"><i class="fa-solid fa-folder-open"></i></button>
-            <input type="file" id="file-input" style="display:none" accept="image/*">
-            <button class="icon-btn" id="camera-btn"><i class="fa-solid fa-camera"></i></button>
-            <textarea id="user-input" placeholder="Nhập tin nhắn..."></textarea>
-            <button class="icon-btn send-btn" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
-        </div>
-    </div>
+<div class="shell">
+  <header><div class="brand"><span class="brand-icon">✦</span><div><b>CARO LEGENDS</b><small>THE FIVE-IN-A-ROW ARENA</small></div></div>
+    <div class="header-right"><span id="connection" class="connection">● Đang kết nối</span><button id="accountBtn" class="outline">Đăng nhập</button></div>
+  </header>
+  <main>
+    <section id="authPanel" class="panel auth hidden">
+      <div class="panel-head"><div><span class="eyebrow">TÀI KHOẢN</span><h2 id="authTitle">Chào mừng trở lại</h2></div><button class="x" id="closeAuth">×</button></div>
+      <div class="tabs"><button class="tab active" data-tab="login">Đăng nhập</button><button class="tab" data-tab="register">Tạo tài khoản</button></div>
+      <form id="authForm"><label>Tên tài khoản<input id="username" minlength="3" maxlength="16" required autocomplete="username" placeholder="Ví dụ: CaroMaster"></label><label>Mật khẩu<input id="password" type="password" minlength="8" required autocomplete="current-password" placeholder="Tối thiểu 8 ký tự"></label><button class="primary full" type="submit" id="authSubmit">Đăng nhập</button><p id="authError" class="error"></p></form>
+      <small class="muted">Tiến trình được lưu trên máy chủ sau khi đăng nhập.</small>
+    </section>
 
-<script>
-    const CONFIG = {
-        GROQ_KEY: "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",
-        VISION_MODEL: "meta-llama/llama-4-scout-17b-16e-instruct",
-        TEXT_MODEL: "llama-3.3-70b-versatile",
-        MAX_HISTORY: 10,
-        MAX_IMG_SIZE: 4 * 1024 * 1024
-    };
+    <section class="hero">
+      <div><span class="eyebrow">CHỌN CHIẾN TRƯỜNG</span><h1>Đường đến <em>Huyền Thoại</em><br>bắt đầu từ đây.</h1><p>Thử chiến thuật. Thách đấu đối thủ. Chinh phục mọi tầng phó bản.</p></div>
+      <div class="hero-mark"><div class="orbit"></div><div class="hero-stone">✕</div><span>15 × 15 ARENA</span></div>
+    </section>
 
-    const $ = id => document.getElementById(id);
-    const DOM = {
-        input: $('user-input'),
-        chat: $('chat-container'),
-        wrapper: $('chat-wrapper'),
-        sendBtn: $('send-btn'),
-        fileInput: $('file-input'),
-        fileBtn: $('file-btn'),
-        cameraBtn: $('camera-btn'),
-        previewBox: $('preview-container'),
-        previewImg: $('preview-img'),
-        cameraModal: $('camera-modal'),
-        cameraVideo: $('camera-video')
-    };
+    <section id="profileBar" class="profilebar hidden">
+      <div class="avatar" id="avatar">?</div><div class="profile-main"><b id="profileName">Người chơi</b><small id="profileRank">Đồng · 1000 điểm</small></div>
+      <div class="stat"><b id="profileWins">0</b><small>THẮNG</small></div><div class="stat"><b id="profileCoins">0</b><small>XU</small></div><button id="logoutBtn" class="outline smallbtn">Thoát</button>
+    </section>
 
-    let state = { history: [], imgBase64: null, imgType: null, stream: null, sending: false };
+    <nav class="nav">
+      <button class="navbtn active" data-page="play">⚔ Chế độ chơi</button>
+      <button class="navbtn" data-page="missions">✧ Nhiệm vụ</button>
+      <button class="navbtn" data-page="ranking">♛ Xếp hạng</button>
+      <button class="navbtn" data-page="history">◷ Lịch sử</button>
+    </nav>
 
-    const SYSTEM_PROMPT = `Bạn là Neko AI v1.3, trợ lý ảo cute thông minh. 
-Nhiệm vụ:
-1. Giải toán, lý, hóa, tiếng Anh, lập trình chi tiết bằng tiếng Việt
-2. OCR: đọc chữ trong ảnh, giải bài tập từ ảnh, phân tích biểu đồ/bảng/sơ đồ
-3. Nếu user yêu cầu "cho xem ảnh", "ảnh con mèo", "logo Apple"... thì tự tìm ảnh phù hợp và trả về markdown: ![mô tả](https://source.unsplash.com/600x400/?từ_khóa)
-4. Dùng Markdown để format. Công thức toán dùng $...$ hoặc $$...$$
-5. Code dùng block \`\`\`language`;
+    <section id="page-play" class="page">
+      <div class="section-title"><div><span class="eyebrow">GAME MODES</span><h2>Chọn chế độ</h2></div><span class="pill">BETA SEASON 01</span></div>
+      <div class="mode-grid">
+        <article class="mode-card ranked"><div class="mode-icon">♛</div><span class="mode-tag">COMPETITIVE</span><h3>Đấu xếp hạng</h3><p>Đối đầu người chơi thật. Thắng để leo bậc và ghi tên lên bảng vàng.</p><div class="mode-foot"><span>+/- điểm rank</span><button class="primary" data-queue="ranked">Tìm trận →</button></div></article>
+        <article class="mode-card casual"><div class="mode-icon">⚔</div><span class="mode-tag">QUICK MATCH</span><h3>Đấu thường</h3><p>Ghép trận trực tuyến, luyện chiến thuật mà không ảnh hưởng điểm xếp hạng.</p><div class="mode-foot"><span>Không trừ rank</span><button class="secondary" data-queue="casual">Tìm trận →</button></div></article>
+        <article class="mode-card dungeon"><div class="mode-icon">♜</div><span class="mode-tag">PLAYER VS AI</span><h3>Phó bản vô tận</h3><p>Vượt qua các tầng thử thách với 5 cấp độ khó. Mỗi tầng là một đối thủ mới.</p><div class="mode-foot"><span>Cấp 1 → ∞</span><button class="secondary" id="openDungeon">Khám phá →</button></div></article>
+      </div>
+      <div id="queueBox" class="queuebox hidden"><div class="spinner"></div><div><b id="queueTitle">Đang tìm đối thủ...</b><small>Giữ kết nối để được ghép trận.</small></div><button id="cancelQueue" class="outline">Hủy</button></div>
+      <section id="gamePanel" class="gamepanel hidden">
+        <div class="game-top"><div><span class="eyebrow">ONLINE MATCH</span><h2 id="gameTitle">Trận đấu</h2></div><div class="turn-indicator" id="turnLabel">Đang tải...</div></div>
+        <div class="players"><div class="player-chip"><span class="stone xstone">✕</span><div><b id="playerOne">Bạn</b><small>Quân X</small></div></div><span class="vs">VS</span><div class="player-chip"><span class="stone ostone">○</span><div><b id="playerTwo">Đối thủ</b><small>Quân O</small></div></div></div>
+        <div id="board" class="board" aria-label="Bàn cờ Caro"></div><p id="gameMessage" class="muted center">Đến lượt người chơi.</p>
+      </section>
+      <section id="dungeonPanel" class="gamepanel hidden">
+        <div class="game-top"><div><span class="eyebrow">ENDLESS DUNGEON</span><h2>Phó bản vô tận</h2></div><span class="pill" id="dungeonLevelLabel">TẦNG 1</span></div>
+        <div class="dungeon-controls"><label>Tầng phó bản<input id="dungeonLevel" type="number" min="1" value="1"></label><label>Độ khó<select id="difficulty"><option value="0">Dễ</option><option value="1">Thường</option><option value="2">Khó</option><option value="3">Địa Ngục</option><option value="4">Ác Mộng</option></select></label><button class="primary" id="startPve">Vào phó bản</button></div>
+        <div class="players"><div class="player-chip"><span class="stone xstone">✕</span><div><b>Bạn</b><small>Quân X</small></div></div><span class="vs">VS</span><div class="player-chip"><span class="stone ostone">○</span><div><b id="botName">Cỗ máy canh gác</b><small>Quân O · AI</small></div></div></div>
+        <div id="pveBoard" class="board"></div><p id="pveMessage" class="muted center">Chọn tầng và độ khó để bắt đầu.</p><div class="dungeon-actions"><button id="nextLevel" class="primary hidden">Tầng tiếp theo →</button><button id="resetPve" class="outline">Chơi lại</button></div>
+      </section>
+    </section>
 
-    marked.setOptions({
-        highlight: code => hljs.highlightAuto(code).value,
-        breaks: true,
-        gfm: true
-    });
-
-    // Tối ưu: Render message
-    function renderMsg(text, sender, img = null, isError = false, isLoading = false) {
-        const msgDiv = document.createElement("div");
-        msgDiv.className = `message ${sender} ${isLoading ? 'loading' : ''}`;
-        
-        let html = `<div class="bubble ${isError ? 'error-bubble' : ''}">`;
-        if (img) html += `<img src="${img}" class="chat-img" loading="lazy">`;
-        
-        if (isLoading) {
-            html += `<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
-        } else {
-            const parsed = marked.parse(text);
-            html += parsed.replace(/<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g, 
-                (m, lang, code) => `<div class="code-block-wrapper">
-                    <div class="code-block-header"><span>${lang}</span>
-                    <button class="code-copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div>
-                    <pre><code class="language-${lang}">${code}</code></pre></div>`);
-        }
-        
-        if (!isLoading && sender === 'ai') {
-            html += `<button class="copy-msg-btn" onclick="copyMsg(this)"><i class="fa-solid fa-copy"></i></button>`;
-        }
-        html += `</div>`;
-        msgDiv.innerHTML = html;
-        DOM.chat.appendChild(msgDiv);
-        scrollBottom();
-        if (window.MathJax && !isLoading) MathJax.typesetPromise([msgDiv]);
-        return msgDiv;
-    }
-
-    const scrollBottom = () => DOM.wrapper.scrollTop = DOM.wrapper.scrollHeight;
-    const clearHistory = () => { state.history = []; DOM.chat.innerHTML = ""; };
-    const resizeInput = () => { DOM.input.style.height = "36px"; DOM.input.style.height = Math.min(DOM.input.scrollHeight, 120) + "px"; };
-
-    // Tối ưu: Xử lý ảnh
-    DOM.fileInput.onchange = e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (file.size > CONFIG.MAX_IMG_SIZE) return alert("Ảnh >4MB rồi bồ ơi 😿");
-        const reader = new FileReader();
-        reader.onload = ev => {
-            DOM.previewImg.src = ev.target.result;
-            DOM.previewBox.style.display = "flex";
-            state.imgBase64 = ev.target.result.split(',')[1];
-            state.imgType = file.type;
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-    };
-
-    const clearImagePreview = () => {
-        DOM.previewBox.style.display = "none";
-        state.imgBase64 = null;
-        state.imgType = null;
-    };
-
-    // Camera
-    async function startCamera() {
-        try {
-            state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            DOM.cameraVideo.srcObject = state.stream;
-            DOM.cameraModal.style.display = "flex";
-        } catch (e) {
-            alert("Không mở được camera: " + e.message);
-        }
-    }
-
-    function stopCamera() {
-        state.stream?.getTracks().forEach(t => t.stop());
-        DOM.cameraModal.style.display = "none";
-    }
-
-    function capturePhoto() {
-        const canvas = document.createElement("canvas");
-        canvas.width = DOM.cameraVideo.videoWidth;
-        canvas.height = DOM.cameraVideo.videoHeight;
-        canvas.getContext("2d").drawImage(DOM.cameraVideo, 0, 0);
-        const data = canvas.toDataURL("image/jpeg", 0.9);
-        DOM.previewImg.src = data;
-        DOM.previewBox.style.display = "flex";
-        state.imgBase64 = data.split(',')[1];
-        state.imgType = "image/jpeg";
-        stopCamera();
-    }
-
-    // Copy
-    window.copyCode = btn => {
-        const code = btn.closest('.code-block-wrapper').querySelector('code').textContent;
-        navigator.clipboard.writeText(code);
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
-        setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
-    };
-
-    window.copyMsg = btn => {
-        const text = btn.closest('.bubble').innerText;
-        navigator.clipboard.writeText(text);
-        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
-        setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-copy"></i>', 1000);
-    };
-
-    // Gửi tin nhắn - tối ưu hoàn toàn
-    async function sendMessage() {
-        if (state.sending) return;
-        const text = DOM.input.value.trim();
-        if (!text && !state.imgBase64) return;
-
-        state.sending = true;
-        DOM.sendBtn.disabled = true;
-        DOM.input.disabled = true;
-
-        const imgSrc = state.imgBase64 ? `data:${state.imgType};base64,${state.imgBase64}` : null;
-        renderMsg(text || "[Ảnh]", "user", imgSrc);
-
-        // Build content cho API
-        const userContent = [];
-        if (text) userContent.push({ type: "text", text });
-        if (state.imgBase64) userContent.push({ type: "image_url", image_url: { url: imgSrc } });
-
-        DOM.input.value = "";
-        resizeInput();
-        clearImagePreview();
-
-        const loadingMsg = renderMsg("", "ai", null, false, true);
-        const hasImg = !!state.imgBase64;
-        state.imgBase64 = null;
-        state.imgType = null;
-
-        try {
-            const model = hasImg ? CONFIG.VISION_MODEL : CONFIG.TEXT_MODEL;
-            const messages = [
-                { role: "system", content: SYSTEM_PROMPT },
-                ...state.history.slice(-CONFIG.MAX_HISTORY),
-                { role: "user", content: hasImg ? userContent : text }
-            ];
-
-            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${CONFIG.GROQ_KEY}` },
-                body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 4096 })
-            });
-
-            const data = await res.json();
-            loadingMsg.remove();
-
-            if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-            if (!data.choices?.[0]) throw new Error("AI không trả về kết quả");
-
-            const aiText = data.choices[0].message.content;
-            renderMsg(aiText, "ai");
-            
-            state.history.push({ role: "user", content: hasImg ? userContent : text });
-            state.history.push({ role: "assistant", content: aiText });
-
-        } catch (e) {
-            loadingMsg.remove();
-            renderMsg(`❌ Lỗi: ${e.message}`, "ai", null, true);
-        } finally {
-            state.sending = false;
-            DOM.sendBtn.disabled = false;
-            DOM.input.disabled = false;
-            DOM.input.focus();
-        }
-    }
-
-    // Event listeners
-    DOM.sendBtn.onclick = sendMessage;
-    DOM.fileBtn.onclick = () => DOM.fileInput.click();
-    DOM.cameraBtn.onclick = startCamera;
-    DOM.input.oninput = resizeInput;
-    DOM.input.onkeydown = e => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-        }
-    };
-
-    window.onload = () => {
-        DOM.input.focus();
-        renderMsg("Meow~ Tui là Neko AI v1.3 đây! Bồ up ảnh bài tập hoặc hỏi gì cũng được nha 🐱✨", "ai");
-    };
-
-    // Expose cho HTML onclick
-    window.clearHistory = clearHistory;
-    window.clearImagePreview = clearImagePreview;
-    window.startCamera = startCamera;
-    window.stopCamera = stopCamera;
-    window.capturePhoto = capturePhoto;
-</script>
-</body>
-</html>
+    <section id="page-missions" class="page hidden"><div class="section-title"><div><span class="eyebrow">DAILY QUESTS</span><h2>Nhiệm vụ hằng ngày</h2></div><span class="pill">Làm mới mỗi ngày</span></div><div id="missionList" class="list-card"></div></section>
+    <section id="page-ranking" class="page hidden"><div class="section-title"><div><span class="eyebrow">HALL OF FAME</span><h2>Bảng xếp hạng</h2></div><span class="pill">TOP 50</span></div><div class="list-card"><div class="table-head"><span>HẠNG</span><span>NGƯỜI CHƠI</span><span>ĐIỂM</span><span>THẮNG</span></div><div id="leaderboard"></div></div></section>
+    <section id="page-history" class="page hidden"><div class="section-title"><div><span class="eyebrow">MATCH RECORD</span><h2>Lịch sử đấu</h2></div></div><div id="historyList" class="list-card empty-state">Đăng nhập để xem lịch sử trận đấu.</div></section>
+  </main>
+  <footer><span>CARO LEGENDS © 2026</span><span>Chơi đẹp · Tôn trọng · Chiến thắng</span></footer>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body></html>
